@@ -7,3 +7,6 @@ run:
 run-test:
 	go test -cover ./...
 	go test ./...
+
+up:
+	docker compose up --build

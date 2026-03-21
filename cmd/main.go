@@ -36,7 +36,7 @@ func main() {
 		Host:            "localhost",
 		Port:            "5432",
 		Database:        "talking_booking",
-		SSLMode:         "false",
+		SSLMode:         "disable",
 		MaxConnections:  10,
 		MaxConnLifetime: 15 * time.Minute,
 		MaxRetries:      3,

@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgres:18-bookworm
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pass}
+      POSTGRES_DB: ${POSTGRES_DB:-talking_booking}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+  migration:
+    build:
+      context: ./migrations
+      dockerfile: Dockerfile
+    environment:
+      GOOSE_DRIVER: ${GOOSE_DRIVER:-postgres}
+      GOOSE_DBSTRING: ${GOOSE_DBSTRING:-postgres://user:pass@postgres:5432/talking_booking}
+    volumes:
+      - ./migrations:/migrations
+    command: up
+    depends_on:
+      - postgres
+
+
+volumes:
+  postgres_data:
