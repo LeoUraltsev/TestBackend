@@ -8,9 +8,10 @@ import (
 )
 
 var (
-	ErrInvalidRole       = errors.New("invalid role")
-	ErrInvalidEmail      = errors.New("invalid email")
-	ErrUserAlreadyExists = errors.New("user already exists")
+	ErrInvalidRole  = errors.New("invalid role")
+	ErrInvalidEmail = errors.New("invalid email")
+
+	ErrRoleNotSupport = errors.New("role not support in dummy")
 )
 
 type User struct {
@@ -47,6 +48,33 @@ func CreateUser(email string, role string) (*User, error) {
 	createdAt := time.Now().UTC()
 
 	return NewUser(id, e, r, createdAt), nil
+}
+
+var (
+	DummyUserID     = "f97d4da9-2ff1-4639-8d27-453261c131bb"
+	DummyUserEmail  = Email("dummyuser@test.com")
+	DummyAdminID    = "ea1d6412-ca25-4c35-8fb2-25a3ba8ed698"
+	DummyAdminEmail = Email("dummyadmin@test.com")
+)
+
+func CreateDummyUser(role string) (*User, error) {
+	var id uuid.UUID
+	var email Email
+	r, err := NewRole(role)
+	if err != nil {
+		return nil, err
+	}
+	switch r {
+	case RoleAdmin:
+		id = uuid.MustParse(DummyAdminID)
+		email = DummyAdminEmail
+	case RoleUser:
+		id = uuid.MustParse(DummyUserID)
+		email = DummyUserEmail
+	default:
+		return nil, ErrRoleNotSupport
+	}
+	return NewUser(id, email, r, time.Now().UTC()), nil
 }
 
 // Email создавать через NewEmail для валидации

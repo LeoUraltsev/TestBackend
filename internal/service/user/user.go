@@ -2,8 +2,7 @@ package user
 
 import (
 	"context"
-	"fmt"
-	"sync"
+	"log/slog"
 	"time"
 
 	userDomain "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/domain/user"
@@ -11,7 +10,7 @@ import (
 
 //mockery:generate: true
 type Repository interface {
-	Create(ctx context.Context, user *userDomain.User) error
+	Save(ctx context.Context, user *userDomain.User) error
 }
 
 //mockery:generate: true
@@ -23,54 +22,51 @@ type TokenManager interface {
 type service struct {
 	repo         Repository
 	tokenManager TokenManager
-	dummyUser    dummyUser
+	log          *slog.Logger
 }
 
-func NewService(repo Repository, manager TokenManager) *service {
+func NewService(repo Repository, manager TokenManager, log *slog.Logger) *service {
 
 	return &service{
 		repo:         repo,
 		tokenManager: manager,
-		dummyUser: dummyUser{
-			users: make(map[string]*userDomain.User),
-			mu:    sync.RWMutex{},
-		},
+		log:          log,
 	}
-}
-
-type dummyUser struct {
-	users map[string]*userDomain.User
-	mu    sync.RWMutex
 }
 
 func (s *service) DummyLogin(ctx context.Context, role string) (string, error) {
-	email := fmt.Sprintf("%s@test.com", role)
-	s.dummyUser.mu.RLock()
-	du, ok := s.dummyUser.users[role]
-	s.dummyUser.mu.RUnlock()
+	log := s.log.With("role", role)
+	log.Info("dummy login started")
 
-	if ok {
-		return s.tokenManager.Create(du, 15*time.Minute)
-	}
-
-	s.dummyUser.mu.Lock()
-	defer s.dummyUser.mu.Unlock()
-
-	du, ok = s.dummyUser.users[role]
-	if ok {
-		return s.tokenManager.Create(du, 15*time.Minute)
-	}
-
-	u, err := userDomain.CreateUser(email, role)
+	user, err := userDomain.CreateDummyUser(role)
 	if err != nil {
+		log.Error("failed create user", slog.String("err", err.Error()))
 		return "", err
 	}
 
-	if err = s.repo.Create(ctx, u); err != nil {
+	if err = s.repo.Save(ctx, user); err != nil {
+		log.Error(
+			"failed save user",
+			slog.String("err", err.Error()),
+			slog.String("id", user.ID().String()),
+			slog.String("role", role),
+		)
 		return "", err
 	}
+	log.Info(
+		"dummy login finished",
+		slog.String("id", user.ID().String()),
+		slog.String("role", role),
+	)
 
-	s.dummyUser.users[role] = u
-
-	return s.tokenManager.Create(u, 15*time.Minute)
+	token, err := s.tokenManager.Create(user, time.Hour)
+	if err != nil {
+		log.Error("failed create token",
+			slog.String("err", err.Error()),
+			slog.String("id", user.ID().String()),
+			slog.String("role", role),
+		)
+		return "", err
+	}
+	return token, nil
 }

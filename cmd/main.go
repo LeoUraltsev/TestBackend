@@ -5,7 +5,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/jwt"
@@ -19,9 +21,14 @@ import (
 func main() {
 
 	ctx := context.Background()
+	logHandler := slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
+		AddSource: true,
+		Level:     slog.LevelDebug,
+	})
+	log := slog.New(logHandler)
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/_info", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET /_info", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	})
 
@@ -52,11 +59,14 @@ func main() {
 
 	jwtTokenManager := jwt.New([]byte("secret"))
 
-	userService := user.NewService(userRepository, jwtTokenManager)
+	userService := user.NewService(userRepository, jwtTokenManager, log)
 
-	mux.HandleFunc("/dummyLogin", func(w http.ResponseWriter, r *http.Request) {
-		var role string
-		err := json.NewDecoder(r.Body).Decode(&role)
+	mux.HandleFunc("POST /dummyLogin", func(w http.ResponseWriter, r *http.Request) {
+		type loginRequest struct {
+			Role string `json:"role"`
+		}
+		var request loginRequest
+		err := json.NewDecoder(r.Body).Decode(&request)
 		if err != nil {
 			w.WriteHeader(http.StatusBadRequest)
 			return
@@ -66,7 +76,7 @@ func main() {
 			Token string `json:"token"`
 		}
 
-		token, err := userService.DummyLogin(r.Context(), role)
+		token, err := userService.DummyLogin(r.Context(), request.Role)
 		if err != nil {
 			w.WriteHeader(http.StatusInternalServerError)
 		}
@@ -79,8 +89,9 @@ func main() {
 		}
 		return
 	})
-
+	log.Info("starting server", slog.String("addr", server.Addr))
 	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		slog.Error("failed to start server", slog.String("err", err.Error()))
 		return
 	}
 }

@@ -38,12 +38,12 @@ func (_m *MockRepository) EXPECT() *MockRepository_Expecter {
 	return &MockRepository_Expecter{mock: &_m.Mock}
 }
 
-// Create provides a mock function for the type MockRepository
-func (_mock *MockRepository) Create(ctx context.Context, user1 *user.User) error {
+// Save provides a mock function for the type MockRepository
+func (_mock *MockRepository) Save(ctx context.Context, user1 *user.User) error {
 	ret := _mock.Called(ctx, user1)
 
 	if len(ret) == 0 {
-		panic("no return value specified for Create")
+		panic("no return value specified for Save")
 	}
 
 	var r0 error
@@ -55,19 +55,19 @@ func (_mock *MockRepository) Create(ctx context.Context, user1 *user.User) error
 	return r0
 }
 
-// MockRepository_Create_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Create'
-type MockRepository_Create_Call struct {
+// MockRepository_Save_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Save'
+type MockRepository_Save_Call struct {
 	*mock.Call
 }
 
-// Create is a helper method to define mock.On call
+// Save is a helper method to define mock.On call
 //   - ctx context.Context
 //   - user1 *user.User
-func (_e *MockRepository_Expecter) Create(ctx interface{}, user1 interface{}) *MockRepository_Create_Call {
-	return &MockRepository_Create_Call{Call: _e.mock.On("Create", ctx, user1)}
+func (_e *MockRepository_Expecter) Save(ctx interface{}, user1 interface{}) *MockRepository_Save_Call {
+	return &MockRepository_Save_Call{Call: _e.mock.On("Save", ctx, user1)}
 }
 
-func (_c *MockRepository_Create_Call) Run(run func(ctx context.Context, user1 *user.User)) *MockRepository_Create_Call {
+func (_c *MockRepository_Save_Call) Run(run func(ctx context.Context, user1 *user.User)) *MockRepository_Save_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -85,12 +85,12 @@ func (_c *MockRepository_Create_Call) Run(run func(ctx context.Context, user1 *u
 	return _c
 }
 
-func (_c *MockRepository_Create_Call) Return(err error) *MockRepository_Create_Call {
+func (_c *MockRepository_Save_Call) Return(err error) *MockRepository_Save_Call {
 	_c.Call.Return(err)
 	return _c
 }
 
-func (_c *MockRepository_Create_Call) RunAndReturn(run func(ctx context.Context, user1 *user.User) error) *MockRepository_Create_Call {
+func (_c *MockRepository_Save_Call) RunAndReturn(run func(ctx context.Context, user1 *user.User) error) *MockRepository_Save_Call {
 	_c.Call.Return(run)
 	return _c
 }
