@@ -3,7 +3,6 @@ package pg
 import (
 	"context"
 	"fmt"
-	"time"
 
 	userDomain "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/domain/user"
 	"github.com/jackc/pgx/v5"
@@ -30,7 +29,7 @@ func (r *UserRepository) Save(ctx context.Context, user *userDomain.User) error 
 		VALUES ($1, $2, $3, $4) 
 		ON CONFLICT DO NOTHING`
 
-	_, err := r.db.Exec(ctx, q, user.ID(), user.Email(), user.Role(), time.Now())
+	_, err := r.db.Exec(ctx, q, user.ID(), user.Email(), user.Role(), user.CreatedAt())
 	if err != nil {
 		return fmt.Errorf("could not create user: %w", err)
 	}

@@ -8,7 +8,8 @@ import (
 )
 
 var (
-	ErrNameIsEmpty = errors.New("empty name")
+	ErrNameIsEmpty       = errors.New("empty name")
+	ErrRoomAlreadyExists = errors.New("room already exists")
 )
 
 type Room struct {
