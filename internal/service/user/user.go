@@ -9,10 +9,12 @@ import (
 	userDomain "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/domain/user"
 )
 
+//mockery:generate: true
 type Repository interface {
 	Create(ctx context.Context, user *userDomain.User) error
 }
 
+//mockery:generate: true
 type TokenManager interface {
 	Create(user *userDomain.User, ttl time.Duration) (string, error)
 	Parse(tokenString string) (string, string, error)
@@ -44,7 +46,7 @@ type dummyUser struct {
 func (s *service) DummyLogin(ctx context.Context, role string) (string, error) {
 	email := fmt.Sprintf("%s@test.com", role)
 	s.dummyUser.mu.RLock()
-	du, ok := s.dummyUser.users[email]
+	du, ok := s.dummyUser.users[role]
 	s.dummyUser.mu.RUnlock()
 
 	if ok {
@@ -53,6 +55,11 @@ func (s *service) DummyLogin(ctx context.Context, role string) (string, error) {
 
 	s.dummyUser.mu.Lock()
 	defer s.dummyUser.mu.Unlock()
+
+	du, ok = s.dummyUser.users[role]
+	if ok {
+		return s.tokenManager.Create(du, 15*time.Minute)
+	}
 
 	u, err := userDomain.CreateUser(email, role)
 	if err != nil {
@@ -63,7 +70,7 @@ func (s *service) DummyLogin(ctx context.Context, role string) (string, error) {
 		return "", err
 	}
 
-	s.dummyUser.users[email] = u
+	s.dummyUser.users[role] = u
 
 	return s.tokenManager.Create(u, 15*time.Minute)
 }
