@@ -8,8 +8,9 @@ import (
 )
 
 var (
-	ErrInvalidRole  = errors.New("invalid role")
-	ErrInvalidEmail = errors.New("invalid email")
+	ErrInvalidRole       = errors.New("invalid role")
+	ErrInvalidEmail      = errors.New("invalid email")
+	ErrUserAlreadyExists = errors.New("user already exists")
 )
 
 type User struct {
