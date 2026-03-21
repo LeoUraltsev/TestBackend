@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"sync"
+	"time"
 
 	userDomain "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/domain/user"
 )
@@ -12,15 +13,22 @@ type Repository interface {
 	Create(ctx context.Context, user *userDomain.User) error
 }
 
-type service struct {
-	repo      Repository
-	dummyUser dummyUser
+type TokenManager interface {
+	Create(user *userDomain.User, ttl time.Duration) (string, error)
+	Parse(tokenString string) (string, string, error)
 }
 
-func NewService(repo Repository) *service {
+type service struct {
+	repo         Repository
+	tokenManager TokenManager
+	dummyUser    dummyUser
+}
+
+func NewService(repo Repository, manager TokenManager) *service {
 
 	return &service{
-		repo: repo,
+		repo:         repo,
+		tokenManager: manager,
 		dummyUser: dummyUser{
 			users: make(map[string]*userDomain.User),
 			mu:    sync.RWMutex{},
@@ -36,11 +44,11 @@ type dummyUser struct {
 func (s *service) DummyLogin(ctx context.Context, role string) (string, error) {
 	email := fmt.Sprintf("%s@test.com", role)
 	s.dummyUser.mu.RLock()
-	defer s.dummyUser.mu.RUnlock()
+	du, ok := s.dummyUser.users[email]
+	s.dummyUser.mu.RUnlock()
 
-	_, ok := s.dummyUser.users[email]
 	if ok {
-		return createJWT()
+		return s.tokenManager.Create(du, 15*time.Minute)
 	}
 
 	s.dummyUser.mu.Lock()
@@ -57,10 +65,5 @@ func (s *service) DummyLogin(ctx context.Context, role string) (string, error) {
 
 	s.dummyUser.users[email] = u
 
-	return createJWT()
-}
-
-// todo: заменить на полноценную реализацию jwt сейчас заглушка
-func createJWT() (string, error) {
-	return "jwt", nil
+	return s.tokenManager.Create(u, 15*time.Minute)
 }
