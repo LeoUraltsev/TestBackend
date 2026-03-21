@@ -129,3 +129,11 @@ func (e Email) String() string {
 func (r Role) String() string {
 	return string(r)
 }
+
+func (r Role) HasRole(role string) (bool, error) {
+	checkRole, err := NewRole(role)
+	if err != nil {
+		return false, err
+	}
+	return checkRole == r, nil
+}

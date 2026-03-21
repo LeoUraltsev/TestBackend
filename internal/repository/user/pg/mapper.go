@@ -4,6 +4,7 @@ import (
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/domain/user"
 )
 
+// todo: начать использовать мапперы
 func toDomain(u *User) (*user.User, error) {
 	email, err := user.NewEmail(u.email)
 	if err != nil {
