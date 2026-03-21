@@ -5,8 +5,12 @@ run:
 	go run ./cmd/main.go
 
 run-test:
-	go test -cover ./...
 	go test ./...
+
+cover-test:
+	@echo "Running tests with coverage..."
+	@go test ./... -coverprofile=coverage.out
+	@go tool cover -func=coverage.out | grep total
 
 up:
 	docker compose up --build
