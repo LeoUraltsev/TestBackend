@@ -15,3 +15,4 @@ template-schema: '{{.Template}}.schema.json'
 packages:
   github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/user:
   github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/room:
+  github.com/avito-internships/test-backend-1-LeoUraltsev/internal/handler/http/user:

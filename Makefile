@@ -13,4 +13,7 @@ cover-test:
 	@go tool cover -func=coverage.out | grep total
 
 up:
-	docker compose up --build
+	docker compose up -d --build
+
+down:
+	docker compose down

@@ -52,6 +52,7 @@ func (r *ServiceRoom) CreateRoom(
 	log.Info("creating room")
 	token, ok := contextutil.TokenFromContext(ctx)
 	if !ok {
+		log.Error("could not get token from context")
 		return nil, fmt.Errorf("no token in context")
 	}
 
@@ -71,7 +72,7 @@ func (r *ServiceRoom) CreateRoom(
 		return nil, err
 	}
 	if !ok {
-		return nil, fmt.Errorf("access denied")
+		return nil, roomDomain.ErrAccessDenied
 	}
 
 	room, err := roomDomain.CreateRoom(name, description, capacity)
@@ -95,9 +96,15 @@ func (r *ServiceRoom) CreateRoom(
 }
 
 func (r *ServiceRoom) AllRoom(ctx context.Context) ([]*roomDomain.Room, error) {
+	log := r.log
+	log.Info("getting all rooms")
 	rooms, err := r.repository.AllRooms(ctx)
 	if err != nil {
+		log.Error("error getting all rooms",
+			slog.String("err", err.Error()),
+		)
 		return nil, err
 	}
+	log.Info("success get all rooms", slog.Int("counts roo,", len(rooms)))
 	return rooms, nil
 }
