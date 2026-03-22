@@ -1,7 +1,6 @@
 package middleware
 
 import (
-	"log/slog"
 	"net/http"
 	"strings"
 
@@ -23,7 +22,6 @@ func NewAuthMiddleware(j *jwt.Token) *AuthMiddleware {
 func (a *AuthMiddleware) Auth(next http.HandlerFunc) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		bearerToken := r.Header.Get("Authorization")
-		slog.Info("bearer token", bearerToken)
 		if bearerToken == "" {
 			httputil.RenderError(w, http.StatusUnauthorized, httputil.ErrInvalidRequest)
 			return
