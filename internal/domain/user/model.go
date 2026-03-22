@@ -26,7 +26,7 @@ func NewUser(id uuid.UUID, email Email, role Role, createdAt time.Time) *User {
 		id:        id,
 		email:     email,
 		role:      role,
-		createdAt: createdAt,
+		createdAt: createdAt.UTC(),
 	}
 }
 

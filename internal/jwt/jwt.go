@@ -67,3 +67,22 @@ func (t *Token) Parse(tokenString string) (string, string, error) {
 
 	return claims.UserID, claims.Role, nil
 }
+
+func (t *Token) Validate(tokenString string) interface{} {
+	token, err := jwtv5.Parse(tokenString, func(token *jwtv5.Token) (interface{}, error) {
+		if _, ok := token.Method.(*jwtv5.SigningMethodHMAC); !ok {
+			return nil, ErrTokenNotValid
+		}
+		return t.secret, nil
+	})
+
+	if err != nil {
+		return err
+	}
+
+	if !token.Valid {
+		return ErrTokenNotValid
+	}
+
+	return nil
+}

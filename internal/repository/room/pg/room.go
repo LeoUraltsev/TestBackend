@@ -25,7 +25,7 @@ func NewRoomRepository(db db) *RoomRepository {
 
 func (r RoomRepository) Save(ctx context.Context, room *rm.Room) error {
 	modelRoom := toModel(room)
-	q := `INSERT INTO room (id, name, description, capacity, created_at) 
+	q := `INSERT INTO rooms (id, name, description, capacity, created_at) 
 		VALUES ($1, $2, $3, $4, $5)`
 
 	_, err := r.db.Exec(
@@ -49,7 +49,7 @@ func (r RoomRepository) Save(ctx context.Context, room *rm.Room) error {
 }
 
 func (r RoomRepository) AllRooms(ctx context.Context) ([]*rm.Room, error) {
-	q := `SELECT (id, name, description, capacity, created_at) FROM room`
+	q := `SELECT id, name, description, capacity, created_at FROM rooms`
 	rows, err := r.db.Query(ctx, q)
 	if err != nil {
 		return nil, fmt.Errorf("failed collect all rooms: %w", err)

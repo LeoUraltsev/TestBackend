@@ -10,6 +10,7 @@ import (
 var (
 	ErrNameIsEmpty       = errors.New("empty name")
 	ErrRoomAlreadyExists = errors.New("room already exists")
+	ErrAccessDenied      = errors.New("access denied")
 )
 
 type Room struct {
@@ -32,7 +33,7 @@ func NewRoom(
 		name:        name,
 		description: description,
 		capacity:    capacity,
-		createdAt:   createdAt,
+		createdAt:   createdAt.UTC(),
 	}
 }
 
