@@ -47,7 +47,7 @@ func main() {
 	jwtTokenManager := jwt.New([]byte("secret"))
 
 	userService := user.NewService(userRepository, jwtTokenManager, log)
-	roomService := room.New(roomRepository, jwtTokenManager, log)
+	roomService := room.New(roomRepository, log)
 
 	hu := handlerUser.NewHandler(mux, userService)
 	hu.RegisterRoutes()
