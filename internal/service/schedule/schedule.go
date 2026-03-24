@@ -6,6 +6,8 @@ import (
 	"time"
 
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/domain/room"
+	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/domain/user"
+	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/util/contextutil"
 	"github.com/google/uuid"
 )
 
@@ -43,13 +45,30 @@ func (s *ServiceSchedule) Create(
 ) (*room.Schedule, error) {
 	log := s.log.With("roomID", roomID, "dayOfWeek", dayOfWeek, "start", start, "end", end)
 
+	role, ok := contextutil.UserRoleFromContext(ctx)
+	if !ok {
+		log.Error("user role not found in context")
+		return nil, room.ErrAccessDenied
+	}
+
+	r, err := user.NewRole(role)
+	if err != nil {
+		log.Error("failed parsing user role")
+		return nil, room.ErrAccessDenied
+	}
+
+	if r != user.RoleAdmin {
+		log.Error("user role is not admin")
+		return nil, room.ErrAccessDenied
+	}
+
 	rID, err := uuid.Parse(roomID)
 	if err != nil {
 		log.Error("Failed to parse roomID", slog.String("err", err.Error()))
 		return nil, err
 	}
 
-	ok, err := s.repoSchedule.ExistsByRoomID(ctx, rID)
+	ok, err = s.repoSchedule.ExistsByRoomID(ctx, rID)
 	if err != nil {
 		log.Error("Failed to check existence", slog.String("err", err.Error()))
 		return nil, err
