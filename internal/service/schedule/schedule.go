@@ -44,7 +44,7 @@ func (s *ServiceSchedule) Create(
 	end time.Time,
 ) (*room.Schedule, error) {
 	log := s.log.With("roomID", roomID, "dayOfWeek", dayOfWeek, "start", start, "end", end)
-
+	log.Info("starting creating schedule")
 	role, ok := contextutil.UserRoleFromContext(ctx)
 	if !ok {
 		log.Error("user role not found in context")
@@ -75,6 +75,7 @@ func (s *ServiceSchedule) Create(
 	}
 
 	if ok {
+		log.Error("schedule exist")
 		return nil, room.ErrRoomAlreadyExists
 	}
 

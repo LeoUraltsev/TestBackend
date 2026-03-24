@@ -1,7 +1,8 @@
-package slog
+package pg
 
 import (
 	"context"
+	"time"
 
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/domain/room"
 	"github.com/jackc/pgx/v5"
@@ -23,11 +24,11 @@ func NewRepository(db db) *Repository {
 }
 
 func (r Repository) SaveAll(ctx context.Context, slot []*room.Slot) error {
-	q := `INSERT INTO slot (room_id, slot_id) VALUES ($1, $2)`
+	q := `INSERT INTO slots (id, room_id, start_time, end_time, created_at) VALUES ($1, $2, $3, $4, $5)`
 	s := toModels(slot)
 
-	for i := range s {
-		_, err := r.db.Exec(ctx, q, s[i].RoomID, s[i].ID)
+	for _, v := range s {
+		_, err := r.db.Exec(ctx, q, v.ID, v.RoomID, v.Start, v.End, time.Now().UTC())
 		if err != nil {
 			return err
 		}

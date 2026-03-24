@@ -10,12 +10,16 @@ import (
 	"time"
 
 	handlerRoom "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/handler/http/room"
+	handlerSchedule "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/handler/http/schedule"
 	handlerUser "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/handler/http/user"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/jwt"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/repository/db/postgres"
 	roomPG "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/repository/room/pg"
+	schedulePG "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/repository/schedule/pg"
+	slotPG "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/repository/slot/pg"
 	userPG "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/repository/user/pg"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/room"
+	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/schedule"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/user"
 )
 
@@ -43,17 +47,24 @@ func main() {
 
 	userRepository := userPG.NewUserRepository(storage)
 	roomRepository := roomPG.NewRoomRepository(storage)
+	sheduleRepository := schedulePG.NewRepository(storage)
+	slotRepository := slotPG.NewRepository(storage)
 
 	jwtTokenManager := jwt.New([]byte("secret"))
 
+	//todo: привести нейминг к одному виду
 	userService := user.NewService(userRepository, jwtTokenManager, log)
 	roomService := room.New(roomRepository, log)
+	scheduleService := schedule.NewServiceSchedule(sheduleRepository, slotRepository, log)
 
 	hu := handlerUser.NewHandler(mux, userService)
 	hu.RegisterRoutes()
 
 	hr := handlerRoom.NewHandler(mux, roomService, jwtTokenManager)
 	hr.RegisterRoutes()
+
+	hs := handlerSchedule.NewHandler(mux, jwtTokenManager, scheduleService)
+	hs.RegisterRoutes()
 
 	log.Info("starting server", slog.String("addr", server.Addr))
 	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {

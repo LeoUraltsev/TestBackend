@@ -67,6 +67,7 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 		httputil.RenderError(w, http.StatusBadRequest, httputil.ErrInvalidRequest)
 		return
 	}
+
 	et, err := time.Parse("15:04", req.EndTime)
 	if err != nil {
 		httputil.RenderError(w, http.StatusBadRequest, httputil.ErrInvalidRequest)
@@ -75,7 +76,6 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 
 	create, err := h.service.Create(r.Context(), roomID, req.DaysOfWeek, st, et)
 	if err != nil {
-
 		if errors.Is(err, room.ErrEmptyDaysOfWeek) || errors.Is(err, room.ErrInvalidDayOfWeek) || errors.Is(err, room.ErrDuplicateDay) {
 			httputil.RenderError(w, http.StatusBadRequest, httputil.ErrInvalidRequest)
 			return
@@ -93,9 +93,9 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		httputil.RenderError(w, http.StatusInternalServerError, httputil.ErrInternalServer)
+		return
 	}
 
 	res := toDTO(create)
-
 	httputil.RenderJSON(w, http.StatusCreated, CreateScheduleResponse{Schedule: res})
 }

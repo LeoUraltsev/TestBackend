@@ -1,4 +1,4 @@
-package slog
+package pg
 
 import (
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/domain/room"
@@ -8,6 +8,8 @@ func toModel(s *room.Slot) slot {
 	return slot{
 		ID:     s.ID(),
 		RoomID: s.RoomId(),
+		Start:  s.Start(),
+		End:    s.End(),
 	}
 }
 

@@ -30,12 +30,11 @@ func (s *Slot) End() time.Time {
 }
 
 func GenerateSlot(roomID uuid.UUID, schedule *Schedule, dateStart time.Time, days int, duration time.Duration) []*Slot {
-	var slots []*Slot
+	slots := make([]*Slot, 0)
 	dateStart = dateStart.UTC()
-	for i := range days {
+	for i := 0; i < days; i++ {
 		d := dateStart.AddDate(0, 0, i)
-
-		if !checkDais(schedule.daysOfWeek, int(d.Weekday())) {
+		if !checkDays(schedule.daysOfWeek, int(d.Weekday())) {
 			continue
 		}
 
@@ -63,23 +62,22 @@ func GenerateSlot(roomID uuid.UUID, schedule *Schedule, dateStart time.Time, day
 
 		for current.Add(duration).Before(dayEnd) || current.Add(duration).Equal(dayEnd) {
 			slotEnd := current.Add(duration)
-
-			slots = append(slots, &Slot{
+			s := &Slot{
 				id:     uuid.New(),
 				roomId: roomID,
 				start:  current,
 				end:    slotEnd,
-			})
+			}
+			slots = append(slots, s)
 
 			current = slotEnd
 		}
 
 	}
 	return slots
-
 }
 
-func checkDais(daysOfWeek []int, weekday int) bool {
+func checkDays(daysOfWeek []int, weekday int) bool {
 	if weekday == 0 {
 		weekday = 7
 	}

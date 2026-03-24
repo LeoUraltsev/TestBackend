@@ -1,4 +1,4 @@
-package schedule
+package pg
 
 import (
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/domain/room"
@@ -11,7 +11,7 @@ func toDomain(schedule schedule) *room.Schedule {
 func toModel(s *room.Schedule) schedule {
 	return schedule{
 		ID:         s.ID(),
-		RoomID:     s.ID(),
+		RoomID:     s.RoomId(),
 		DaysOfWeek: s.DaysOfWeek(),
 		StartTime:  s.StartTime(),
 		EndTime:    s.EndTime(),

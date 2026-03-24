@@ -1,4 +1,4 @@
-package schedule
+package pg
 
 import (
 	"context"
@@ -27,7 +27,7 @@ func NewRepository(db db) *Repository {
 
 func (r Repository) Save(ctx context.Context, schedule *room.Schedule) error {
 	querySchedule := `INSERT INTO schedules (id, room_id, start_time, end_time, created_at) VALUES ($1, $2, $3, $4, $5)`
-	queryScheduleDays := `INSERT INTO scheduled_days (schedules_id, days_of_week) VALUES ($1,$2)`
+	queryScheduleDays := `INSERT INTO scheduled_days (schedule_id, day_of_week) VALUES ($1,$2)`
 
 	model := toModel(schedule)
 
