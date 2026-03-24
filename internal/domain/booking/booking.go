@@ -8,7 +8,13 @@ import (
 )
 
 var (
-	ErrUnknownStatus = errors.New("unknown status")
+	ErrBookingNotFound      = errors.New("booking not found")
+	ErrSlotAlreadyBooked    = errors.New("slot already booked")
+	ErrSlotInPast           = errors.New("cannot book past slot")
+	ErrCannotCancelBooking  = errors.New("cannot cancel booking")
+	ErrBookingAccessDenied  = errors.New("access denied to booking")
+	ErrInvalidBookingStatus = errors.New("invalid booking status")
+	ErrSlotNotFound         = errors.New("slot not found")
 )
 
 type Status string
@@ -65,7 +71,7 @@ func NewStatus(s string) (Status, error) {
 	case ActiveStatus, CancelledStatus:
 		return status, nil
 	default:
-		return "", ErrUnknownStatus
+		return "", ErrInvalidBookingStatus
 	}
 }
 

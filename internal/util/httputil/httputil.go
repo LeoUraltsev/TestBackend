@@ -27,6 +27,10 @@ var (
 		Code:    "SCHEDULE_EXISTS",
 		Message: "schedule for this room already exists and cannot be changed",
 	}
+	ErrSlotAlreadyBooked = ErrMsg{
+		Code:    "SLOT_ALREADY_BOOKED",
+		Message: "slot is already booked",
+	}
 )
 
 func ParseJSON(w http.ResponseWriter, r *http.Request, v any) error {

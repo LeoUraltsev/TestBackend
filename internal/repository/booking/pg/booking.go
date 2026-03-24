@@ -2,6 +2,7 @@ package pg
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	domainBooking "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/domain/booking"
@@ -78,6 +79,9 @@ func (r *RepositoryBooking) GetListExpectedBooking(ctx context.Context, userID u
 
 	rows, err := r.db.Query(ctx, q, time.Now().UTC(), userID)
 	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, domainBooking.ErrBookingNotFound
+		}
 		return nil, err
 	}
 	defer rows.Close()

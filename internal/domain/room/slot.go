@@ -13,6 +13,12 @@ type Slot struct {
 	end    time.Time
 }
 
+func NewSlot(id uuid.UUID, roomId uuid.UUID, start time.Time, end time.Time) *Slot {
+	start = start.UTC()
+	end = end.UTC()
+	return &Slot{id: id, roomId: roomId, start: start, end: end}
+}
+
 func (s *Slot) ID() uuid.UUID {
 	return s.id
 }

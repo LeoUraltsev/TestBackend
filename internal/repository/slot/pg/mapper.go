@@ -20,3 +20,7 @@ func toModels(s []*room.Slot) []slot {
 	}
 	return res
 }
+
+func toDomain(s slot) *room.Slot {
+	return room.NewSlot(s.ID, s.RoomID, s.Start, s.End)
+}

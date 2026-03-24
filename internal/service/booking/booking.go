@@ -2,9 +2,11 @@ package booking
 
 import (
 	"context"
-	"errors"
+	"log/slog"
+	"time"
 
 	domainBooking "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/domain/booking"
+	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/domain/room"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/domain/user"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/util/contextutil"
 	"github.com/google/uuid"
@@ -19,17 +21,24 @@ type RepositoryBooking interface {
 	GetListExpectedBooking(ctx context.Context, userID uuid.UUID) ([]*domainBooking.Booking, error)
 }
 
-type serviceBooking struct {
-	repositoryBooking RepositoryBooking
+type RepositorySlot interface {
+	GetSlot(ctx context.Context, slotID uuid.UUID) (*room.Slot, error)
 }
 
-func NewServiceBooking(repositoryBooking RepositoryBooking) *serviceBooking {
+type serviceBooking struct {
+	repositoryBooking RepositoryBooking
+	repositorySlot    RepositorySlot
+	log               *slog.Logger
+}
+
+func NewServiceBooking(repositoryBooking RepositoryBooking, slot RepositorySlot, log *slog.Logger) *serviceBooking {
 	return &serviceBooking{
 		repositoryBooking: repositoryBooking,
+		repositorySlot:    slot,
+		log:               log,
 	}
 }
 
-// todo: вынести ошибки в domain
 // todo: вынести проверки роли в отельный метод
 func (s *serviceBooking) CreateBooking(
 	ctx context.Context,
@@ -39,7 +48,7 @@ func (s *serviceBooking) CreateBooking(
 
 	uID, ok := contextutil.UserIDFromContext(ctx)
 	if !ok {
-		return nil, errors.New("could not get user id")
+		return nil, domainBooking.ErrBookingAccessDenied
 	}
 
 	userID, err := uuid.Parse(uID)
@@ -49,7 +58,7 @@ func (s *serviceBooking) CreateBooking(
 
 	role, ok := contextutil.UserRoleFromContext(ctx)
 	if !ok {
-		return nil, errors.New("could not get user role")
+		return nil, domainBooking.ErrBookingAccessDenied
 	}
 
 	ok, err = user.RoleUser.HasRole(role)
@@ -57,7 +66,7 @@ func (s *serviceBooking) CreateBooking(
 		return nil, err
 	}
 	if !ok {
-		return nil, errors.New("only user")
+		return nil, domainBooking.ErrBookingAccessDenied
 	}
 
 	sID, err := uuid.Parse(slotID)
@@ -68,6 +77,15 @@ func (s *serviceBooking) CreateBooking(
 	conferenceLink := ""
 	if createConferenceLink {
 		conferenceLink = hardConferenceLink
+	}
+
+	slot, err := s.repositorySlot.GetSlot(ctx, sID)
+	if err != nil {
+		return nil, err
+	}
+
+	if !slot.Start().Before(time.Now().UTC()) {
+		return nil, domainBooking.ErrSlotInPast
 	}
 
 	b, err := domainBooking.CreateBooking(sID, userID, domainBooking.ActiveStatus, conferenceLink)
@@ -87,14 +105,14 @@ func (s *serviceBooking) CreateBooking(
 func (s *serviceBooking) ListBookings(ctx context.Context, page int, pageSize int) ([]*domainBooking.Booking, error) {
 	role, ok := contextutil.UserRoleFromContext(ctx)
 	if !ok {
-		return nil, errors.New("could not get user role")
+		return nil, domainBooking.ErrBookingAccessDenied
 	}
 	ok, err := user.RoleAdmin.HasRole(role)
 	if err != nil {
 		return nil, err
 	}
 	if !ok {
-		return nil, errors.New("only admin")
+		return nil, domainBooking.ErrBookingAccessDenied
 	}
 
 	offset := (page - 1) * pageSize
@@ -108,19 +126,19 @@ func (s *serviceBooking) ListBookings(ctx context.Context, page int, pageSize in
 func (s *serviceBooking) ExpectedBookingUser(ctx context.Context) ([]*domainBooking.Booking, error) {
 	role, ok := contextutil.UserRoleFromContext(ctx)
 	if !ok {
-		return nil, errors.New("could not get user role")
+		return nil, domainBooking.ErrBookingAccessDenied
 	}
 	ok, err := user.RoleUser.HasRole(role)
 	if err != nil {
 		return nil, err
 	}
 	if !ok {
-		return nil, errors.New("only user role")
+		return nil, domainBooking.ErrBookingAccessDenied
 	}
 
 	id, ok := contextutil.UserIDFromContext(ctx)
 	if !ok {
-		return nil, errors.New("could not get user id")
+		return nil, domainBooking.ErrBookingAccessDenied
 	}
 	uID, err := uuid.Parse(id)
 	if err != nil {
@@ -145,7 +163,7 @@ func (s *serviceBooking) CancelBooking(ctx context.Context, bookingID string) (*
 
 	userID, ok := contextutil.UserIDFromContext(ctx)
 	if !ok {
-		return nil, errors.New("could not get user id")
+		return nil, domainBooking.ErrBookingAccessDenied
 	}
 	uID, err := uuid.Parse(userID)
 	if err != nil {
@@ -154,7 +172,7 @@ func (s *serviceBooking) CancelBooking(ctx context.Context, bookingID string) (*
 
 	role, ok := contextutil.UserRoleFromContext(ctx)
 	if !ok {
-		return nil, errors.New("could not get user role")
+		return nil, domainBooking.ErrBookingAccessDenied
 	}
 
 	ok, err = user.RoleAdmin.HasRole(role)
@@ -162,7 +180,7 @@ func (s *serviceBooking) CancelBooking(ctx context.Context, bookingID string) (*
 		return nil, err
 	}
 	if !ok {
-		return nil, errors.New("only admin")
+		return nil, domainBooking.ErrBookingAccessDenied
 	}
 
 	booking, err := s.repositoryBooking.GetBooking(ctx, id)
@@ -171,7 +189,7 @@ func (s *serviceBooking) CancelBooking(ctx context.Context, bookingID string) (*
 	}
 
 	if booking.UserId() != uID {
-		return nil, errors.New("cannot cancel booking")
+		return nil, domainBooking.ErrBookingAccessDenied
 	}
 
 	if booking.Status() == domainBooking.CancelledStatus {

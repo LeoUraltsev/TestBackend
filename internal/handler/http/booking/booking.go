@@ -11,6 +11,11 @@ import (
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/util/httputil"
 )
 
+const (
+	defaultPageSize = 20
+	defaultPage     = 1
+)
+
 type ServiceBooking interface {
 	CreateBooking(
 		ctx context.Context,
@@ -44,23 +49,39 @@ func (h *Handler) RegisterRoutes() {
 }
 
 func (h *Handler) bookingList(w http.ResponseWriter, r *http.Request) {
-	p := r.URL.Query().Get("page")
-	ps := r.URL.Query().Get("pageSize")
-	page, err := strconv.Atoi(p)
-	if err != nil {
-		httputil.RenderError(w, http.StatusBadRequest, httputil.ErrInvalidRequest)
-		return
+	var (
+		page     int
+		pageSize int
+		err      error
+	)
+
+	p := r.URL.Query()  //Get("page")
+	ps := r.URL.Query() //Get("pageSize")
+	pValue, ok := p["page"]
+	if !ok {
+		page = defaultPage
+	} else {
+		page, err = strconv.Atoi(pValue[0])
+		if err != nil {
+			httputil.RenderError(w, http.StatusBadRequest, httputil.ErrInvalidRequest)
+			return
+		}
 	}
-	pageSize, err := strconv.Atoi(ps)
-	if err != nil {
-		httputil.RenderError(w, http.StatusBadRequest, httputil.ErrInvalidRequest)
-		return
+	psValue, ok := ps["pageSize"]
+	if !ok {
+		pageSize = defaultPageSize
+	} else {
+		pageSize, err = strconv.Atoi(psValue[0])
+		if err != nil {
+			httputil.RenderError(w, http.StatusBadRequest, httputil.ErrInvalidRequest)
+			return
+		}
 	}
 
 	bookings, err := h.serviceBooking.ListBookings(r.Context(), page, pageSize)
 	if err != nil {
 		//todo: обработать все ошибки
-		httputil.RenderError(w, http.StatusBadRequest, httputil.ErrInvalidRequest)
+		mapError(w, err)
 		return
 	}
 
@@ -86,9 +107,7 @@ func (h *Handler) bookingCreate(w http.ResponseWriter, r *http.Request) {
 
 	booking, err := h.serviceBooking.CreateBooking(r.Context(), bookingReq.SlotId, bookingReq.CreateConferenceLink)
 	if err != nil {
-
-		//todo: обработать все ошибки
-		httputil.RenderError(w, http.StatusBadRequest, httputil.ErrInvalidRequest)
+		mapError(w, err)
 		return
 	}
 
@@ -100,8 +119,7 @@ func (h *Handler) bookingCreate(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) bookingMy(w http.ResponseWriter, r *http.Request) {
 	bookings, err := h.serviceBooking.ExpectedBookingUser(r.Context())
 	if err != nil {
-		//todo: обработать все ошибки
-		httputil.RenderError(w, http.StatusBadRequest, httputil.ErrInvalidRequest)
+		mapError(w, err)
 		return
 	}
 
@@ -114,7 +132,7 @@ func (h *Handler) bookingCancel(w http.ResponseWriter, r *http.Request) {
 
 	booking, err := h.serviceBooking.CancelBooking(r.Context(), pv)
 	if err != nil {
-		httputil.RenderError(w, http.StatusBadRequest, httputil.ErrInvalidRequest)
+		mapError(w, err)
 		return
 	}
 
