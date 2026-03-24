@@ -23,6 +23,10 @@ var (
 		Code:    "INTERNAL_ERROR",
 		Message: "internal server error",
 	}
+	ErrScheduleExists = ErrMsg{
+		Code:    "SCHEDULE_EXISTS",
+		Message: "schedule for this room already exists and cannot be changed",
+	}
 )
 
 func ParseJSON(w http.ResponseWriter, r *http.Request, v any) error {

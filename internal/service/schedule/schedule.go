@@ -21,7 +21,7 @@ type RepositorySlots interface {
 type ServiceSchedule struct {
 	repoSchedule RepositorySchedule
 	repoSlots    RepositorySlots
-	
+
 	log *slog.Logger
 }
 
@@ -34,7 +34,13 @@ func NewServiceSchedule(
 }
 
 // todo: нужно все обернуть в транзакцию
-func (s *ServiceSchedule) Create(ctx context.Context, roomID string, dayOfWeek []int, start time.Time, end time.Time) (*room.Schedule, error) {
+func (s *ServiceSchedule) Create(
+	ctx context.Context,
+	roomID string,
+	dayOfWeek []int,
+	start time.Time,
+	end time.Time,
+) (*room.Schedule, error) {
 	log := s.log.With("roomID", roomID, "dayOfWeek", dayOfWeek, "start", start, "end", end)
 
 	rID, err := uuid.Parse(roomID)

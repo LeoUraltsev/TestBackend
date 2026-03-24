@@ -12,6 +12,7 @@ var (
 	ErrEndTimeBeforeStart = errors.New("end time before start")
 	ErrInvalidDayOfWeek   = errors.New("invalid day of week")
 	ErrDuplicateDay       = errors.New("duplicate day of week")
+	ErrScheduleExists     = errors.New("schedule already exists")
 )
 
 type Schedule struct {
