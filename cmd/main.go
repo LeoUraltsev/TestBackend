@@ -60,7 +60,7 @@ func main() {
 	userService := user.NewService(userRepository, jwtTokenManager, log)
 	roomService := room.New(roomRepository, log)
 	scheduleService := schedule.NewServiceSchedule(sheduleRepository, slotRepository, log)
-	bookingService := booking.NewServiceBooking(bookingRepository)
+	bookingService := booking.NewServiceBooking(bookingRepository, slotRepository, log)
 
 	hu := handlerUser.NewHandler(mux, userService)
 	hu.RegisterRoutes()

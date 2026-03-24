@@ -2,7 +2,6 @@ package jwt
 
 import (
 	"errors"
-	"fmt"
 	"time"
 
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/domain/user"
@@ -63,7 +62,6 @@ func (t *Token) Parse(tokenString string) (string, string, error) {
 	if !ok {
 		return "", "", ErrUnknownToken
 	}
-	fmt.Println(claims.UserID, claims.Role)
 
 	return claims.UserID, claims.Role, nil
 }
