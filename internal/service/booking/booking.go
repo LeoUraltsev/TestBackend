@@ -33,7 +33,7 @@ func NewServiceBooking(repositoryBooking RepositoryBooking) *serviceBooking {
 // todo: вынести проверки роли в отельный метод
 func (s *serviceBooking) CreateBooking(
 	ctx context.Context,
-	slotID uuid.UUID,
+	slotID string,
 	createConferenceLink bool,
 ) (*domainBooking.Booking, error) {
 
@@ -60,12 +60,17 @@ func (s *serviceBooking) CreateBooking(
 		return nil, errors.New("only user")
 	}
 
+	sID, err := uuid.Parse(slotID)
+	if err != nil {
+		return nil, err
+	}
+
 	conferenceLink := ""
 	if createConferenceLink {
 		conferenceLink = hardConferenceLink
 	}
 
-	b, err := domainBooking.CreateBooking(slotID, userID, domainBooking.ActiveStatus, conferenceLink)
+	b, err := domainBooking.CreateBooking(sID, userID, domainBooking.ActiveStatus, conferenceLink)
 	if err != nil {
 		return nil, err
 	}

@@ -9,15 +9,18 @@ import (
 	"os"
 	"time"
 
+	handlerBooking "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/handler/http/booking"
 	handlerRoom "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/handler/http/room"
 	handlerSchedule "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/handler/http/schedule"
 	handlerUser "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/handler/http/user"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/jwt"
+	bookingPG "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/repository/booking/pg"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/repository/db/postgres"
 	roomPG "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/repository/room/pg"
 	schedulePG "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/repository/schedule/pg"
 	slotPG "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/repository/slot/pg"
 	userPG "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/repository/user/pg"
+	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/booking"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/room"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/schedule"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/user"
@@ -49,6 +52,7 @@ func main() {
 	roomRepository := roomPG.NewRoomRepository(storage)
 	sheduleRepository := schedulePG.NewRepository(storage)
 	slotRepository := slotPG.NewRepository(storage)
+	bookingRepository := bookingPG.NewRepositoryBooking(storage)
 
 	jwtTokenManager := jwt.New([]byte("secret"))
 
@@ -56,6 +60,7 @@ func main() {
 	userService := user.NewService(userRepository, jwtTokenManager, log)
 	roomService := room.New(roomRepository, log)
 	scheduleService := schedule.NewServiceSchedule(sheduleRepository, slotRepository, log)
+	bookingService := booking.NewServiceBooking(bookingRepository)
 
 	hu := handlerUser.NewHandler(mux, userService)
 	hu.RegisterRoutes()
@@ -65,6 +70,9 @@ func main() {
 
 	hs := handlerSchedule.NewHandler(mux, jwtTokenManager, scheduleService)
 	hs.RegisterRoutes()
+
+	bs := handlerBooking.NewHandler(mux, bookingService, jwtTokenManager)
+	bs.RegisterRoutes()
 
 	log.Info("starting server", slog.String("addr", server.Addr))
 	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
