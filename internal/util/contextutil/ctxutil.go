@@ -3,6 +3,7 @@ package contextutil
 import "context"
 
 type contextKey string
+type TxContextKey struct{}
 
 const (
 	tokenStringKey contextKey = "token"

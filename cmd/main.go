@@ -47,6 +47,7 @@ func main() {
 		fmt.Printf("failed to connect to database: %v\n", err)
 		return
 	}
+	txStorage := postgres.NewTxStorage(storage)
 
 	userRepository := userPG.NewUserRepository(storage)
 	roomRepository := roomPG.NewRoomRepository(storage)
@@ -60,7 +61,7 @@ func main() {
 	userService := user.NewService(userRepository, jwtTokenManager, log)
 	roomService := room.New(roomRepository, log)
 	scheduleService := schedule.NewServiceSchedule(sheduleRepository, slotRepository, log)
-	bookingService := booking.NewServiceBooking(bookingRepository, slotRepository, log)
+	bookingService := booking.NewServiceBooking(bookingRepository, slotRepository, txStorage, log)
 
 	hu := handlerUser.NewHandler(mux, userService)
 	hu.RegisterRoutes()

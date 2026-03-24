@@ -25,17 +25,28 @@ type RepositorySlot interface {
 	GetSlot(ctx context.Context, slotID uuid.UUID) (*room.Slot, error)
 }
 
+type TxManager interface {
+	Execute(ctx context.Context, fn func(ctx context.Context) error) error
+}
+
 type serviceBooking struct {
 	repositoryBooking RepositoryBooking
 	repositorySlot    RepositorySlot
+	txManager         TxManager
 	log               *slog.Logger
 }
 
-func NewServiceBooking(repositoryBooking RepositoryBooking, slot RepositorySlot, log *slog.Logger) *serviceBooking {
+func NewServiceBooking(
+	repositoryBooking RepositoryBooking,
+	slot RepositorySlot,
+	txManager TxManager,
+	log *slog.Logger,
+) *serviceBooking {
 	return &serviceBooking{
 		repositoryBooking: repositoryBooking,
 		repositorySlot:    slot,
 		log:               log,
+		txManager:         txManager,
 	}
 }
 
@@ -182,7 +193,6 @@ func (s *serviceBooking) ExpectedBookingUser(ctx context.Context) ([]*domainBook
 	return expectedBooking, nil
 }
 
-// todo: в транзакцию
 func (s *serviceBooking) CancelBooking(ctx context.Context, bookingID string) (*domainBooking.Booking, error) {
 	log := s.log.With(slog.String("bookingID", bookingID))
 	log.Info("cancelling booking")
@@ -219,29 +229,38 @@ func (s *serviceBooking) CancelBooking(ctx context.Context, bookingID string) (*
 		return nil, domainBooking.ErrBookingAccessDenied
 	}
 
-	booking, err := s.repositoryBooking.GetBooking(ctx, id)
+	var booking *domainBooking.Booking
+	err = s.txManager.Execute(ctx, func(ctx context.Context) error {
+		booking, err = s.repositoryBooking.GetBooking(ctx, id)
+		if err != nil {
+			log.Error("could not get booking", slog.String("err", err.Error()))
+			return err
+		}
+
+		if booking.UserId() != uID {
+			log.Error("user no owner booking")
+			return domainBooking.ErrBookingAccessDenied
+		}
+
+		if booking.Status() == domainBooking.CancelledStatus {
+			log.Info("booking already cancelled")
+			return nil
+		}
+
+		booking.ChangeStatus(domainBooking.CancelledStatus)
+
+		err = s.repositoryBooking.Save(ctx, booking)
+		if err != nil {
+			log.Error("could not save booking", slog.String("err", err.Error()))
+			return err
+		}
+		return nil
+	})
+
 	if err != nil {
-		log.Error("could not get booking", slog.String("err", err.Error()))
 		return nil, err
 	}
 
-	if booking.UserId() != uID {
-		log.Error("user no owner booking")
-		return nil, domainBooking.ErrBookingAccessDenied
-	}
-
-	if booking.Status() == domainBooking.CancelledStatus {
-		log.Info("booking already cancelled")
-		return booking, nil
-	}
-
-	booking.ChangeStatus(domainBooking.CancelledStatus)
-
-	err = s.repositoryBooking.Save(ctx, booking)
-	if err != nil {
-		log.Error("could not save booking", slog.String("err", err.Error()))
-		return nil, err
-	}
 	log.Info("success cancelling booking")
 	return booking, nil
 }
