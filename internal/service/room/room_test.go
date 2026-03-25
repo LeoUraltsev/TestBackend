@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	roomDomain "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/domain/room"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/domain/user"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/room/mocks"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/util/contextutil"
@@ -78,4 +79,18 @@ func TestServiceRoom_CreateRoom(t *testing.T) {
 			assert.Equal(t, tt.nameRoom, room.Name().String())
 		})
 	}
+}
+
+func TestServiceRoom_SuccessAllRoom(t *testing.T) {
+	ctx := context.Background()
+	repo := &mocks.MockRepositoryRoom{}
+
+	room, err := roomDomain.CreateRoom("test", "test", 1)
+	rooms := []*roomDomain.Room{room}
+	repo.On("AllRooms", ctx).Return(rooms, nil)
+	service := New(repo, log)
+
+	roomsRes, err := service.AllRoom(ctx)
+	assert.NoError(t, err)
+	assert.Len(t, roomsRes, 1)
 }

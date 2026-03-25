@@ -8,7 +8,7 @@ import (
 )
 
 type Config struct {
-	Addr              string        `env:"HTTP_ADDRESS" env-default:"localhost:8080"`
+	Addr              string        `env:"HTTP_ADDRESS" env-default:"0.0.0.0:8080"`
 	PGUSer            string        `env:"POSTGRES_USER" env-default:"user"`
 	PGPass            string        `env:"POSTGRES_PASSWORD" env-default:"pass"`
 	PGdb              string        `env:"POSTGRES_DB" env-default:"postgres"`

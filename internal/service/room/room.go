@@ -15,11 +15,6 @@ type RepositoryRoom interface {
 	AllRooms(ctx context.Context) ([]*roomDomain.Room, error)
 }
 
-//mockery:generate: true
-type jwtParser interface {
-	Parse(token string) (string, string, error)
-}
-
 type ServiceRoom struct {
 	repository RepositoryRoom
 	log        *slog.Logger

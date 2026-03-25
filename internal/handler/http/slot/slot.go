@@ -65,6 +65,6 @@ func (h *Handler) slots(w http.ResponseWriter, r *http.Request) {
 	}
 
 	resp := toDTOs(slots)
-	httputil.RenderJSON(w, http.StatusOK, resp)
+	httputil.RenderJSON(w, http.StatusOK, slotListResponse{resp})
 
 }

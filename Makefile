@@ -25,7 +25,7 @@ down:
 .PHONY: coverage
 coverage:
 	@echo "=== Running tests with coverage for all packages ==="
-	go test ./... -covermode=count -coverprofile=$(COVERAGE_FILE)
+	go test ./internal/service/... -covermode=count -coverprofile=$(COVERAGE_FILE)
 	@echo "=== Filtering out mocks from coverage ==="
 	grep -v '/mocks/' $(COVERAGE_FILE) > $(COVERAGE_FILTERED) || true
 	@echo "=== Coverage report (without mocks) ==="

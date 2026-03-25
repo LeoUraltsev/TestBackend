@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 )
 
+//mockery:generate: true
 type RepositorySlot interface {
 	GetAvailableSlots(ctx context.Context, roomID uuid.UUID, date time.Time) ([]*room.Slot, error)
 }
