@@ -49,7 +49,7 @@ func main() {
 		Handler: mux,
 	}
 
-	storage, err := postgres.NewStorage(ctx, initPGConfig(cfg))
+	storage, err := postgres.NewStorage(ctx, initPGConfig(cfg), log)
 	if err != nil {
 		log.Info("failed to connect to database", slog.String("err", err.Error()))
 		return

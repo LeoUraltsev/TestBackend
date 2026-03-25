@@ -12,7 +12,7 @@ type Config struct {
 	PGUSer            string        `env:"POSTGRES_USER" env-default:"user"`
 	PGPass            string        `env:"POSTGRES_PASSWORD" env-default:"pass"`
 	PGdb              string        `env:"POSTGRES_DB" env-default:"postgres"`
-	PGHost            string        `env:"POSTGRES_HOST" env-default:"localhost"`
+	PGHost            string        `env:"POSTGRES_HOST" env-default:"postgres"`
 	PGPort            string        `env:"POSTGRES_PORT" env-default:"5432"`
 	PGSSLMode         string        `env:"SSL_MODE" env-default:"disable"`
 	PGMaxConnections  int           `env:"MAX_CONNECTIONS" env-default:"10"`
