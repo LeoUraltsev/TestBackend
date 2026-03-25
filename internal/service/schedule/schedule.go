@@ -11,11 +11,13 @@ import (
 	"github.com/google/uuid"
 )
 
+//mockery:generate: true
 type RepositorySchedule interface {
 	Save(ctx context.Context, schedule *room.Schedule) error
 	ExistsByRoomID(ctx context.Context, roomID uuid.UUID) (bool, error)
 }
 
+//mockery:generate: true
 type RepositorySlots interface {
 	SaveAll(ctx context.Context, slot []*room.Slot) error
 }
