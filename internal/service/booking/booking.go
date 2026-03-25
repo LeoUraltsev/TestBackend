@@ -14,7 +14,7 @@ import (
 
 var hardConferenceLink = "Link to conference"
 
-//mockery:generate:true
+//mockery:generate: true
 type RepositoryBooking interface {
 	Save(ctx context.Context, booking *domainBooking.Booking) error
 	GetBooking(ctx context.Context, bookingID uuid.UUID) (*domainBooking.Booking, error)
@@ -22,12 +22,12 @@ type RepositoryBooking interface {
 	GetListExpectedBooking(ctx context.Context, userID uuid.UUID) ([]*domainBooking.Booking, error)
 }
 
-//mockery:generate:true
+//mockery:generate: true
 type RepositorySlot interface {
 	GetSlot(ctx context.Context, slotID uuid.UUID) (*room.Slot, error)
 }
 
-//mockery:generate:true
+//mockery:generate: true
 type TxManager interface {
 	Execute(ctx context.Context, fn func(ctx context.Context) error) error
 }

@@ -9,24 +9,25 @@ import (
 	"time"
 
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/domain/user"
-	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/jwt"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/room/mocks"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/util/contextutil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
-	"github.com/stretchr/testify/require"
 )
 
 var log = slog.New(slog.NewJSONHandler(io.Discard, nil))
 
 func TestServiceRoom_CreateRoom(t *testing.T) {
 	ctx := context.Background()
-	tknMng := jwt.New([]byte("secret"))
+
 	adminUser, _ := user.CreateDummyUser("admin")
 	userUser, _ := user.CreateDummyUser("user")
 
+	contextAdmin := contextutil.InsertInContextUser(ctx, adminUser.ID().String(), adminUser.Role().String())
+	contextUser := contextutil.InsertInContextUser(ctx, userUser.ID().String(), userUser.Role().String())
 	tests := []struct {
 		name     string
+		ctx      context.Context
 		repoMock func() RepositoryRoom
 		nameRoom string
 		user     *user.User
@@ -36,9 +37,10 @@ func TestServiceRoom_CreateRoom(t *testing.T) {
 	}{
 		{
 			name: "success",
+			ctx:  contextAdmin,
 			repoMock: func() RepositoryRoom {
 				repo := &mocks.MockRepositoryRoom{}
-				repo.On("Save", ctx, mock.Anything).Return(nil)
+				repo.On("Save", contextAdmin, mock.Anything).Return(nil)
 				return repo
 			},
 			tokenTtl: time.Hour,
@@ -49,6 +51,7 @@ func TestServiceRoom_CreateRoom(t *testing.T) {
 		},
 		{
 			name: "role not admin",
+			ctx:  contextUser,
 			repoMock: func() RepositoryRoom {
 				repo := &mocks.MockRepositoryRoom{}
 				return repo
@@ -62,23 +65,17 @@ func TestServiceRoom_CreateRoom(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			tkn, err := tknMng.Create(tt.user, tt.tokenTtl)
-			require.NoError(t, err)
 
-			ctx = contextutil.InsertInContextToken(ctx, tkn)
 			repo := tt.repoMock()
-			service := New(repo, tknMng, log)
-			room, err := service.CreateRoom(ctx, tt.nameRoom, "", 0)
-
+			service := New(repo, log)
+			room, err := service.CreateRoom(tt.ctx, tt.nameRoom, "", 0)
 			if tt.wantErr {
 				assert.Error(t, err)
 				assert.ErrorContains(t, err, tt.err.Error())
 				return
 			}
-
 			assert.NoError(t, err)
 			assert.Equal(t, tt.nameRoom, room.Name().String())
-
 		})
 	}
 }
