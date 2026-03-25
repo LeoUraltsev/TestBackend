@@ -26,11 +26,12 @@ func createTestUser(t *testing.T, role string) (context.Context, *user.User) {
 	return ctxWithUser, u
 }
 
-func createServiceSchedule() (*mocks.MockRepositorySchedule, *mocks.MockRepositorySlots, *ServiceSchedule) {
+func createServiceSchedule() (*mocks.MockRepositorySchedule, *mocks.MockRepositorySlots, *mocks.MockTxManager, *ServiceSchedule) {
 	schedule := &mocks.MockRepositorySchedule{}
 	slot := &mocks.MockRepositorySlots{}
-	service := NewServiceSchedule(schedule, slot, log)
-	return schedule, slot, service
+	txManager := &mocks.MockTxManager{}
+	service := NewServiceSchedule(schedule, slot, txManager, log)
+	return schedule, slot, txManager, service
 }
 
 func TestServiceSchedule_SuccessCreate(t *testing.T) {
@@ -40,10 +41,14 @@ func TestServiceSchedule_SuccessCreate(t *testing.T) {
 	start := time.Date(2026, 1, 1, 1, 0, 0, 0, time.UTC)
 	end := time.Date(2026, 1, 1, 22, 0, 0, 0, time.UTC)
 
-	schedule, slots, serviceSchedule := createServiceSchedule()
+	schedule, slots, txManager, serviceSchedule := createServiceSchedule()
 	schedule.On("Save", ctx, mock.AnythingOfType("*room.Schedule")).Return(nil)
 	schedule.On("ExistsByRoomID", ctx, roomID).Return(false, nil)
 	slots.On("SaveAll", ctx, mock.AnythingOfType("[]*room.Slot")).Return(nil)
+	txManager.On("Execute", ctx, mock.AnythingOfType("func(context.Context) error")).Run(func(args mock.Arguments) {
+		fn := args.Get(1).(func(context.Context) error)
+		_ = fn(args.Get(0).(context.Context))
+	}).Return(nil)
 	scheduleRes, err := serviceSchedule.Create(ctx, roomID.String(), daysOfWeek, start, end)
 	require.NoError(t, err)
 	require.NotNil(t, scheduleRes)

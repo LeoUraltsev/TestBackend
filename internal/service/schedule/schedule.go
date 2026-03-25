@@ -22,22 +22,27 @@ type RepositorySlots interface {
 	SaveAll(ctx context.Context, slot []*room.Slot) error
 }
 
+//mockery:generate: true
+type TxManager interface {
+	Execute(ctx context.Context, fn func(ctx context.Context) error) error
+}
+
 type ServiceSchedule struct {
 	repoSchedule RepositorySchedule
 	repoSlots    RepositorySlots
-
-	log *slog.Logger
+	txManager    TxManager
+	log          *slog.Logger
 }
 
 func NewServiceSchedule(
 	repoSchedule RepositorySchedule,
 	repoSlots RepositorySlots,
+	txManager TxManager,
 	log *slog.Logger,
 ) *ServiceSchedule {
-	return &ServiceSchedule{repoSchedule: repoSchedule, repoSlots: repoSlots, log: log}
+	return &ServiceSchedule{repoSchedule: repoSchedule, repoSlots: repoSlots, txManager: txManager, log: log}
 }
 
-// todo: нужно все обернуть в транзакцию
 func (s *ServiceSchedule) Create(
 	ctx context.Context,
 	roomID string,
@@ -70,34 +75,42 @@ func (s *ServiceSchedule) Create(
 		return nil, err
 	}
 
-	ok, err = s.repoSchedule.ExistsByRoomID(ctx, rID)
-	if err != nil {
-		log.Error("Failed to check existence", slog.String("err", err.Error()))
-		return nil, err
-	}
+	var schedule *room.Schedule
 
-	if ok {
-		log.Error("schedule exist")
-		return nil, room.ErrRoomAlreadyExists
-	}
+	err = s.txManager.Execute(ctx, func(ctx context.Context) error {
+		ok, err = s.repoSchedule.ExistsByRoomID(ctx, rID)
+		if err != nil {
+			log.Error("Failed to check existence", slog.String("err", err.Error()))
+			return err
+		}
 
-	schedule, err := room.CreateSchedule(rID, dayOfWeek, start, end)
-	if err != nil {
-		log.Error("Failed to create schedule", slog.String("err", err.Error()))
-		return nil, err
-	}
+		if ok {
+			log.Error("schedule exist")
+			return room.ErrRoomAlreadyExists
+		}
 
-	err = s.repoSchedule.Save(ctx, schedule)
-	if err != nil {
-		log.Error("Failed to save schedule", slog.String("err", err.Error()))
-		return nil, err
-	}
+		schedule, err = room.CreateSchedule(rID, dayOfWeek, start, end)
+		if err != nil {
+			log.Error("Failed to create schedule", slog.String("err", err.Error()))
+			return err
+		}
 
-	//todo: вынести количество дней на которое нужно сгенерировать рассписание и длительность слотов
-	slots := room.GenerateSlot(rID, schedule, time.Now(), 7, 30*time.Minute)
-	err = s.repoSlots.SaveAll(ctx, slots)
+		err = s.repoSchedule.Save(ctx, schedule)
+		if err != nil {
+			log.Error("Failed to save schedule", slog.String("err", err.Error()))
+			return err
+		}
+
+		//todo: вынести количество дней на которое нужно сгенерировать рассписание и длительность слотов
+		slots := room.GenerateSlot(rID, schedule, time.Now(), 7, 30*time.Minute)
+		err = s.repoSlots.SaveAll(ctx, slots)
+		if err != nil {
+			log.Error("Failed to save slots", slog.String("err", err.Error()))
+			return err
+		}
+		return nil
+	})
 	if err != nil {
-		log.Error("Failed to save slots", slog.String("err", err.Error()))
 		return nil, err
 	}
 	return schedule, nil

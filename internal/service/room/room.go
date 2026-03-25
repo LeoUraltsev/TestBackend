@@ -46,10 +46,12 @@ func (r *ServiceRoom) CreateRoom(
 	userId, ok := contextutil.UserIDFromContext(ctx)
 	if !ok {
 		log.Error("could not get userId from context")
+		return nil, roomDomain.ErrAccessDenied
 	}
 	role, ok := contextutil.UserRoleFromContext(ctx)
 	if !ok {
 		log.Error("could not get userRole from context")
+		return nil, roomDomain.ErrAccessDenied
 	}
 
 	ok, err := user.RoleAdmin.HasRole(role)
