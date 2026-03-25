@@ -10,22 +10,38 @@ import (
 )
 
 type RepositorySlot interface {
-	GetSlots(ctx context.Context, roomID uuid.UUID, date time.Time) ([]*room.Slot, error)
+	GetAvailableSlots(ctx context.Context, roomID uuid.UUID, date time.Time) ([]*room.Slot, error)
 }
 
 type ServiceSlot struct {
-	repo RepositorySlot
+	repoSlot RepositorySlot
 
 	log *slog.Logger
 }
 
 func NewServiceSlot(repo RepositorySlot, log *slog.Logger) *ServiceSlot {
 	return &ServiceSlot{
-		repo: repo,
-		log:  log,
+		repoSlot: repo,
+		log:      log,
 	}
 }
 
-func (s *ServiceSlot) GetAvailableSlots(ctx context.Context, roomID uuid.UUID, date time.Time) ([]*room.Slot, error) {
-	return nil, nil
+func (s *ServiceSlot) AvailableSlots(ctx context.Context, roomID string, date time.Time) ([]*room.Slot, error) {
+	log := s.log.With(slog.String("room_id", roomID), slog.String("date", date.UTC().String()))
+
+	log.Info("getting available slots")
+
+	rID, err := uuid.Parse(roomID)
+	if err != nil {
+		log.Error("failed parsing room id")
+		return nil, err
+	}
+	date = date.UTC()
+
+	slots, err := s.repoSlot.GetAvailableSlots(ctx, rID, date)
+	if err != nil {
+		return nil, err
+	}
+
+	return slots, nil
 }

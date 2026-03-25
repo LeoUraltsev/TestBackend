@@ -12,6 +12,7 @@ import (
 	handlerBooking "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/handler/http/booking"
 	handlerRoom "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/handler/http/room"
 	handlerSchedule "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/handler/http/schedule"
+	handlerSlot "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/handler/http/slot"
 	handlerUser "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/handler/http/user"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/jwt"
 	bookingPG "github.com/avito-internships/test-backend-1-LeoUraltsev/internal/repository/booking/pg"
@@ -23,6 +24,7 @@ import (
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/booking"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/room"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/schedule"
+	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/slot"
 	"github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/user"
 )
 
@@ -62,6 +64,7 @@ func main() {
 	roomService := room.New(roomRepository, log)
 	scheduleService := schedule.NewServiceSchedule(sheduleRepository, slotRepository, log)
 	bookingService := booking.NewServiceBooking(bookingRepository, slotRepository, txStorage, log)
+	slotService := slot.NewServiceSlot(slotRepository, log)
 
 	hu := handlerUser.NewHandler(mux, userService)
 	hu.RegisterRoutes()
@@ -74,6 +77,9 @@ func main() {
 
 	bs := handlerBooking.NewHandler(mux, bookingService, jwtTokenManager)
 	bs.RegisterRoutes()
+
+	hslot := handlerSlot.NewHandler(mux, jwtTokenManager, slotService)
+	hslot.RegisterRoutes()
 
 	log.Info("starting server", slog.String("addr", server.Addr))
 	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
