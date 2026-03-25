@@ -23,6 +23,15 @@ services:
     depends_on:
       - postgres
 
+  app:
+    build: .
+    container_name: booking-app
+    depends_on:
+      - postgres
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
 
 volumes:
   postgres_data:

@@ -11,6 +11,7 @@ var (
 	ErrNameIsEmpty       = errors.New("empty name")
 	ErrRoomAlreadyExists = errors.New("room already exists")
 	ErrAccessDenied      = errors.New("access denied")
+	ErrRoomNotFound      = errors.New("room not found")
 )
 
 type Room struct {

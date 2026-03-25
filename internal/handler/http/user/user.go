@@ -46,6 +46,7 @@ func (h *Handler) dummyLogin(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		httputil.RenderError(w, http.StatusInternalServerError, httputil.ErrInternalServer)
+		return
 	}
 
 	httputil.RenderJSON(w, http.StatusOK, responseDummyLogin{

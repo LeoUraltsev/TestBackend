@@ -32,12 +32,12 @@ func (a *AuthMiddleware) Auth(next http.HandlerFunc) http.Handler {
 			return
 		}
 
-		err := a.jwt.Validate(tokenString)
+		userID, role, err := a.jwt.Parse(tokenString)
 		if err != nil {
 			httputil.RenderError(w, http.StatusUnauthorized, httputil.ErrInvalidRequest)
 			return
 		}
-		ctx := contextutil.InsertInContextToken(r.Context(), tokenString)
+		ctx := contextutil.InsertInContextUser(r.Context(), userID, role)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }

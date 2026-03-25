@@ -16,3 +16,6 @@ packages:
   github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/user:
   github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/room:
   github.com/avito-internships/test-backend-1-LeoUraltsev/internal/handler/http/user:
+  github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/booking:
+  github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/schedule:
+  github.com/avito-internships/test-backend-1-LeoUraltsev/internal/service/slot:
